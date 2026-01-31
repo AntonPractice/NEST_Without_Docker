@@ -1,40 +1,22 @@
-import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { UserRole } from '../entities/user.entity';
+import { IsString, IsEmail, IsOptional, MinLength, IsEnum } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateUserDto {
-  @ApiProperty({ 
-    example: 'admin1',
-    description: 'Имя пользователя (уникальное)'
-  })
-  @IsNotEmpty()
+  @ApiProperty()
   @IsString()
   username: string;
 
-  @ApiProperty({ 
-    example: 'admin1@mail.ru',
-    description: 'Email адрес (уникальный)'
-  })
-  @IsNotEmpty()
+  @ApiProperty()
   @IsEmail()
   email: string;
 
-  @ApiProperty({ 
-    example: '123456',
-    description: 'Пароль (минимум 6 символов)',
-    minLength: 6
-  })
-  @IsNotEmpty()
+  @ApiProperty()
   @IsString()
   @MinLength(6)
   password: string;
 
-  @ApiPropertyOptional({ 
-    enum: UserRole, 
-    example: UserRole.USER,
-    description: 'Роль пользователя'
-  })
+  @ApiProperty({ required: false, enum: ['user', 'admin'] })
   @IsOptional()
-  @IsEnum(UserRole)
-  role?: UserRole;
+  @IsEnum(['user', 'admin'])
+  role?: string;
 }

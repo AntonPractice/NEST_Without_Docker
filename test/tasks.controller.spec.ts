@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { TasksController } from '../src/tasks/tasks.controller';
-import { TasksService } from '../src/tasks/tasks.service';
+import { TasksController } from '../src/products/products.controller';
+import { TasksService } from '../src/products/products.service';
 
 describe('TasksController', () => {
   let controller: TasksController;

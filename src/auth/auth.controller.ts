@@ -1,105 +1,30 @@
-import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CreateUserDto } from '../users/dto/create-user.dto';
+import { AuthGuard } from '@nestjs/passport'; // Импортируем AuthGuard
+import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { LoginDto } from './dto/login.dto';
 
-@ApiTags('Аутентификация')
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private authService: AuthService) {}
 
   @Post('register')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ 
-    summary: 'Регистрация нового пользователя',
-    description: 'Создание новой учетной записи пользователя'
-  })
-  @ApiResponse({ 
-    status: 201, 
-    description: 'Пользователь успешно зарегистрирован',
-    schema: {
-      example: {
-        token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-        user: {
-          id: 'd5d90c66-7eb4-4e67-8888-0aad99cc30fc',
-          username: 'admin1',
-          email: 'admin1@mail.ru',
-          role: 'user',
-          rating: 0,
-          createdAt: '2024-01-01T12:00:00.000Z',
-          updatedAt: '2024-01-01T12:00:00.000Z'
-        }
-      }
-    }
-  })
-  @ApiResponse({ 
-    status: 400, 
-    description: 'Некорректный запрос - ошибка валидации' 
-  })
-  @ApiResponse({ 
-    status: 409, 
-    description: 'Конфликт - пользователь уже существует' 
-  })
-  @ApiBody({ 
-    type: CreateUserDto,
-    examples: {
-      example1: {
-        summary: 'Пример регистрации',
-        value: {
-          username: "admin1",
-          email: "admin1@mail.ru",
-          password: "123456",
-          role: "user"
-        }
-      }
-    }
-  })
+  @ApiOperation({ summary: 'Register new user' })
+  @ApiResponse({ status: 201, description: 'User successfully registered' })
+  @ApiResponse({ status: 400, description: 'Bad request' })
   async register(@Body() createUserDto: CreateUserDto) {
     return this.authService.register(createUserDto);
   }
 
+  @UseGuards(AuthGuard('local')) // Используем AuthGuard('local') напрямую
   @Post('login')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ 
-    summary: 'Вход пользователя',
-    description: 'Аутентификация пользователя по email и паролю'
-  })
-  @ApiResponse({ 
-    status: 200, 
-    description: 'Пользователь успешно авторизован',
-    schema: {
-      example: {
-        token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-        user: {
-          id: 'd5d90c66-7eb4-4e67-8888-0aad99cc30fc',
-          username: 'admin1',
-          email: 'admin1@mail.ru',
-          role: 'user',
-          rating: 0,
-          createdAt: '2024-01-01T12:00:00.000Z',
-          updatedAt: '2024-01-01T12:00:00.000Z'
-        }
-      }
-    }
-  })
-  @ApiResponse({ 
-    status: 401, 
-    description: 'Неавторизован - неверные учетные данные' 
-  })
-  @ApiBody({ 
-    type: LoginDto,
-    examples: {
-      example1: {
-        summary: 'Пример входа',
-        value: {
-          email: "admin1@mail.ru",
-          password: "123456"
-        }
-      }
-    }
-  })
-  async login(@Body() loginDto: LoginDto) {
-    return this.authService.login(loginDto);
+  @ApiOperation({ summary: 'Login user' })
+  @ApiBody({ type: LoginDto })
+  @ApiResponse({ status: 200, description: 'User successfully logged in' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async login(@Request() req) {
+    return this.authService.login(req.user);
   }
 }

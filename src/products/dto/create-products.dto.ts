@@ -1,6 +1,20 @@
 import { IsString, IsNumber, IsArray, IsBoolean, IsOptional, IsEnum } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
+export enum ProductCategory {
+  SPLIT = 'split',
+  WINDOW = 'window',
+  MOBILE = 'mobile',
+  CASSETTE = 'cassette',
+}
+
+export enum ProductBrand {
+  DAIKIN = 'daikin',
+  MITSUBISHI = 'mitsubishi',
+  LG = 'lg',
+  SAMSUNG = 'samsung',
+}
+
 export class CreateProductDto {
   @ApiProperty()
   @IsString()
@@ -14,13 +28,13 @@ export class CreateProductDto {
   @IsNumber()
   price: number;
 
-  @ApiProperty({ enum: ['split', 'window', 'mobile', 'cassette'] })
-  @IsEnum(['split', 'window', 'mobile', 'cassette'])
-  category: string;
+  @ApiProperty({ enum: ProductCategory })
+  @IsEnum(ProductCategory)
+  category: ProductCategory;
 
-  @ApiProperty({ enum: ['daikin', 'mitsubishi', 'lg', 'samsung'] })
-  @IsEnum(['daikin', 'mitsubishi', 'lg', 'samsung'])
-  brand: string;
+  @ApiProperty({ enum: ProductBrand })
+  @IsEnum(ProductBrand)
+  brand: ProductBrand;
 
   @ApiProperty()
   @IsNumber()

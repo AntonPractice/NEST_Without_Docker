@@ -1,9 +1,16 @@
-import { IsString, IsEnum } from 'class-validator';
+import { IsEnum } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
+export enum OrderStatus {
+  PENDING = 'pending',
+  PROCESSING = 'processing',
+  SHIPPED = 'shipped',
+  DELIVERED = 'delivered',
+  CANCELLED = 'cancelled',
+}
+
 export class UpdateOrderStatusDto {
-  @ApiProperty({ enum: ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] })
-  @IsString()
-  @IsEnum(['pending', 'processing', 'shipped', 'delivered', 'cancelled'])
-  status: string;
+  @ApiProperty({ enum: OrderStatus })
+  @IsEnum(OrderStatus)
+  status: OrderStatus;
 }

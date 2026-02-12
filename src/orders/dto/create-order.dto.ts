@@ -1,5 +1,11 @@
-import { IsString, IsNumber, IsOptional, IsEnum } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsOptional, IsEnum } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export enum PaymentMethod {
+  CARD = 'card',
+  CASH = 'cash',
+  ONLINE = 'online',
+}
 
 export class CreateOrderDto {
   @ApiProperty()
@@ -10,8 +16,8 @@ export class CreateOrderDto {
   @IsString()
   phone: string;
 
-  @ApiProperty({ enum: ['card', 'cash', 'online'], default: 'card' })
+  @ApiPropertyOptional({ enum: PaymentMethod, default: PaymentMethod.CARD })
   @IsOptional()
-  @IsEnum(['card', 'cash', 'online'])
-  paymentMethod?: string = 'card';
+  @IsEnum(PaymentMethod)
+  paymentMethod?: PaymentMethod = PaymentMethod.CARD;
 }
